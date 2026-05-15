@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Prato Feliz: jogo educativo sobre escolhas alimentares saudáveis para crianças.">
+<meta name="theme-color" content="#4CAF50">
+<title>Prato Feliz! 🍽️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  :root {
+    --verde: #4CAF50;
+    --verde-claro: #8BC34A;
+    --amarelo: #FFC107;
+    --laranja: #FF9800;
+    --vermelho: #F44336;
+    --azul: #2196F3;
+    --roxo: #9C27B0;
+    --rosa: #E91E63;
+    --bg: #FFF8E1;
+    --card: #FFFFFF;
+    --text: #3E2723;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== TELAS ===== */
+  .screen { display: none; min-height: 100vh; padding: 20px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ===== TELA INICIAL ===== */
+  #screen-home {
+    background: linear-gradient(135deg, #a8edea, #fed6e3);
+    text-align: center;
+  }
+  .logo-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--verde);
+    text-shadow: 3px 3px 0 #fff, 5px 5px 0 rgba(0,0,0,0.1);
+    animation: bounce 1s infinite alternate;
+  }
+  .logo-sub { font-size: 1.2rem; color: #5D4037; margin: 10px 0 30px; font-weight: 700; }
+  .mascot { font-size: 6rem; animation: wiggle 2s infinite; display: block; margin: 0 auto 20px; }
+
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+  }
+
+  .btn {
+    border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 800; border-radius: 50px; transition: all 0.2s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+  .btn-big { font-size: 1.4rem; padding: 16px 48px; background: var(--verde); color: #fff; }
+  .btn-big:hover { background: #388E3C; }
+  .btn-info { font-size: 1rem; padding: 10px 28px; background: var(--amarelo); color: var(--text); margin-top: 14px; }
+  .btn-next { font-size: 1.2rem; padding: 14px 40px; background: var(--azul); color: #fff; margin-top: 20px; }
+  .btn-next:hover { background: #1565C0; }
+  .btn-restart { font-size: 1.2rem; padding: 14px 40px; background: var(--rosa); color: #fff; margin-top: 14px; }
+
+  /* ===== TUTORIAL ===== */
+  #screen-tutorial {
+    background: linear-gradient(135deg, #e0f7fa, #f3e5f5);
+  }
+  .tutorial-title { font-size: 2rem; font-weight: 900; color: var(--roxo); margin-bottom: 20px; text-align: center; }
+  .tutorial-cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .tutorial-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    width: 220px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    border-top: 8px solid;
+  }
+  .tutorial-card.verde { border-color: var(--verde); }
+  .tutorial-card.amarelo { border-color: var(--amarelo); }
+  .tutorial-card.vermelho { border-color: var(--vermelho); }
+  .tutorial-card .icon { font-size: 3rem; margin-bottom: 10px; }
+  .tutorial-card h3 { font-size: 1rem; font-weight: 900; margin-bottom: 8px; }
+  .tutorial-card p { font-size: 0.82rem; color: #555; line-height: 1.4; }
+  .tutorial-card .exemplos { margin-top: 8px; font-size: 0.8rem; font-weight: 700; }
+  .tutorial-card.verde h3 { color: var(--verde); }
+  .tutorial-card.amarelo h3 { color: #F57F17; }
+  .tutorial-card.vermelho h3 { color: var(--vermelho); }
+  .tutorial-pontos { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .ponto-badge {
+    border-radius: 12px; padding: 8px 18px; font-weight: 800; font-size: 0.95rem; color: #fff;
+  }
+  .pb-verde { background: var(--verde); }
+  .pb-amarelo { background: var(--laranja); }
+  .pb-vermelho { background: var(--vermelho); }
+
+  /* ===== JOGO ===== */
+  #screen-game {
+    background: linear-gradient(135deg, #f0fff4, #fffde7);
+    justify-content: flex-start;
+    padding-top: 10px;
+  }
+  .game-header {
+    width: 100%; max-width: 860px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border-radius: 20px; padding: 12px 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+  }
+  .fase-badge {
+    font-size: 1.3rem; font-weight: 900; color: var(--roxo);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pontos-box { font-size: 1.2rem; font-weight: 900; color: var(--verde); }
+  .vidas-box { font-size: 1.4rem; }
+
+  .instrucao {
+    font-size: 1.05rem; font-weight: 700; color: #5D4037;
+    background: #fff9c4; border-radius: 14px; padding: 10px 20px;
+    margin-bottom: 14px; text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    max-width: 860px; width: 100%;
+  }
+
+  .prato-area {
+    background: #fff; border-radius: 24px; padding: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    margin-bottom: 14px; width: 100%; max-width: 860px;
+    text-align: center;
+  }
+  .prato-area h3 { font-size: 1rem; font-weight: 800; color: #888; margin-bottom: 10px; }
+  .prato-slots {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; min-height: 80px;
+  }
+  .prato-slot {
+    width: 70px; height: 70px; border-radius: 50%; border: 3px dashed #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; background: #fafafa;
+    transition: all 0.3s;
+  }
+  .prato-slot.filled { border-color: var(--verde); background: #f1f8e9; animation: popIn 0.3s ease; }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .alimentos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px; width: 100%; max-width: 860px;
+    margin-bottom: 14px;
+  }
+  .alimento-card {
+    background: #fff; border-radius: 18px; padding: 12px 8px;
+    text-align: center; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 3px solid transparent;
+    transition: all 0.2s; position: relative;
+    user-select: none;
+  }
+  .alimento-card:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+  .alimento-card:active { transform: scale(0.95); }
+  .alimento-card .emoji { font-size: 2.4rem; display: block; margin-bottom: 4px; }
+  .alimento-card .nome { font-size: 0.75rem; font-weight: 700; color: #444; }
+  .alimento-card .tipo-tag {
+    position: absolute; top: -8px; right: -8px;
+    border-radius: 10px; font-size: 0.55rem; font-weight: 800;
+    padding: 2px 7px; color: #fff;
+  }
+  .alimento-card.usado { opacity: 0.4; cursor: default; pointer-events: none; }
+
+  .feedback-overlay {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-size: 4rem; z-index: 1000; pointer-events: none;
+    animation: feedbackAnim 0.9s forwards;
+  }
+  @keyframes feedbackAnim {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(0.5); }
+    50% { opacity: 1; transform: translate(-50%,-80%) scale(1.5); }
+    100% { opacity: 0; transform: translate(-50%,-120%) scale(1); }
+  }
+
+  /* Confete */
+  .confete { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+  .confete-piece {
+    position: absolute; width: 10px; height: 10px; top: -10px;
+    animation: confeteFall linear forwards;
+    border-radius: 2px;
+  }
+  @keyframes confeteFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== FASE COMPLETA ===== */
+  #screen-fase {
+    background: linear-gradient(135deg, #e8f5e9, #fff9c4);
+    text-align: center;
+  }
+  .fase-title { font-size: 2.5rem; font-weight: 900; color: var(--verde); margin-bottom: 10px; }
+  .fase-emoji { font-size: 5rem; display: block; margin-bottom: 16px; animation: bounce 0.8s infinite alternate; }
+  .fase-score { font-size: 1.5rem; font-weight: 800; color: var(--roxo); margin: 10px 0; }
+  .fase-resumo {
+    background: #fff; border-radius: 20px; padding: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    margin: 16px 0; max-width: 500px; width: 100%; text-align: left;
+  }
+  .fase-resumo h4 { font-size: 1rem; font-weight: 900; color: #777; margin-bottom: 10px; }
+  .escolha-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; font-weight: 600; }
+
+  /* ===== FIM DE JOGO ===== */
+  #screen-end {
+    background: linear-gradient(135deg, #fce4ec, #e8eaf6);
+    text-align: center;
+  }
+  .end-title { font-size: 3rem; font-weight: 900; margin-bottom: 10px; }
+  .end-score { font-size: 2rem; font-weight: 800; color: var(--verde); margin: 10px 0; }
+  .end-msg { font-size: 1.1rem; font-weight: 700; color: #5D4037; max-width: 420px; margin: 10px auto 20px; }
+  .end-estrelas { font-size: 3rem; margin: 10px 0; }
+  .end-dica {
+    background: #fff; border-radius: 16px; padding: 16px 20px;
+    max-width: 480px; font-size: 0.9rem; color: #555; line-height: 1.6;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08); margin-bottom: 20px;
+  }
+
+  /* ===== MODAL INFO ===== */
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 24px; padding: 28px;
+    max-width: 420px; width: 90%; text-align: center; position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2); animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-emoji { font-size: 4rem; margin-bottom: 10px; display: block; }
+  .modal-title { font-size: 1.4rem; font-weight: 900; margin-bottom: 6px; }
+  .modal-tipo { font-size: 0.85rem; font-weight: 800; padding: 4px 14px; border-radius: 20px; color: #fff; display: inline-block; margin-bottom: 12px; }
+  .modal-desc { font-size: 0.9rem; color: #555; line-height: 1.5; margin-bottom: 14px; }
+  .modal-pontos { font-size: 1.1rem; font-weight: 900; margin-bottom: 16px; }
+  .btn-modal { font-size: 1rem; padding: 12px 30px; background: var(--azul); color: #fff; }
+  .close-modal { position: absolute; top: 14px; right: 16px; font-size: 1.4rem; cursor: pointer; background: none; border: none; }
+
+  /* Barra de progresso da fase */
+  .progress-bar-wrap {
+    width: 100%; max-width: 860px; background: #e0e0e0;
+    border-radius: 20px; height: 14px; margin-bottom: 10px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 20px;
+    background: linear-gradient(90deg, var(--verde-claro), var(--verde));
+    transition: width 0.4s ease;
+  }
+
+  /* Step indicators */
+  .steps-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .step-dot {
+    width: 36px; height: 36px; border-radius: 50%; border: 3px solid #ccc;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    background: #fff; transition: all 0.3s;
+  }
+  .step-dot.done { border-color: var(--verde); background: var(--verde); }
+  .step-dot.current { border-color: var(--amarelo); background: var(--amarelo); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,193,7,0.5); } 50% { box-shadow: 0 0 0 8px rgba(255,193,7,0); } }
+
+  /* Mascote reação */
+  .mascot-react {
+    font-size: 3rem; position: fixed; bottom: 20px; right: 20px;
+    transition: all 0.3s; z-index: 100;
+    background: #fff; border-radius: 50%; width: 70px; height: 70px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+
+
+  /* ===== AJUSTES PARA GITHUB PAGES, MOBILE E ACESSIBILIDADE ===== */
+  button, .alimento-card { -webkit-tap-highlight-color: transparent; }
+  .btn:focus-visible, .close-modal:focus-visible, .alimento-card:focus-visible {
+    outline: 4px solid rgba(33, 150, 243, 0.45);
+    outline-offset: 3px;
+  }
+  .alimento-card:focus-visible { transform: translateY(-4px) scale(1.04); }
+  .modal-box { max-height: 90vh; overflow-y: auto; }
+
+  @media (max-width: 720px) {
+    .screen { padding: 14px; }
+    .screen.active { justify-content: flex-start; }
+    #screen-home.screen.active, #screen-tutorial.screen.active, #screen-fase.screen.active, #screen-end.screen.active { justify-content: center; }
+    .logo-title { font-size: clamp(2.3rem, 12vw, 3.5rem); }
+    .mascot { font-size: 5rem; }
+    .tutorial-card { width: min(100%, 320px); }
+    .game-header { gap: 8px; padding: 10px 12px; flex-wrap: wrap; justify-content: center; }
+    .fase-badge, .pontos-box { font-size: 1.05rem; }
+    .vidas-box { font-size: 1.2rem; }
+    .steps-row { flex-wrap: wrap; justify-content: center; }
+    .alimentos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .prato-slot { width: 62px; height: 62px; }
+    .mascot-react { width: 58px; height: 58px; font-size: 2.4rem; bottom: 12px; right: 12px; }
+  }
+
+  @media (max-width: 380px) {
+    .alimentos-grid { grid-template-columns: 1fr; }
+    .btn-big, .btn-next { width: 100%; padding-left: 20px; padding-right: 20px; }
+    .modal-box { padding: 22px 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ===== TELA INICIAL ===== -->
+<div id="screen-home" class="screen active">
+  <span class="mascot">🥦</span>
+  <div class="logo-title">Prato Feliz!</div>
+  <div class="logo-sub">Monte refeições saudáveis e ganhe pontos! 🌟</div>
+  <button class="btn btn-big" onclick="showScreen('screen-tutorial')">▶ Jogar!</button>
+  <br>
+  <button class="btn btn-info" onclick="showScreen('screen-tutorial')">📚 Como jogar?</button>
+</div>
+
+<!-- ===== TUTORIAL ===== -->
+<div id="screen-tutorial" class="screen">
+  <div class="tutorial-title">🍎 Conheça os Alimentos!</div>
+  <div class="tutorial-cards">
+    <div class="tutorial-card verde">
+      <div class="icon">🌿</div>
+      <h3>In Natura</h3>
+      <p>São alimentos que vêm direto da natureza, sem nenhuma modificação! Frutas, verduras, legumes, ovos, carnes frescas.</p>
+      <div class="exemplos">🍎🥦🥕🍌🥚</div>
+    </div>
+    <div class="tutorial-card amarelo">
+      <div class="icon">🔧</div>
+      <h3>Minimamente Processados</h3>
+      <p>Passaram por pequenas modificações como secagem ou cozimento, mas sem muitos ingredientes extras.</p>
+      <div class="exemplos">🧀🍚🍞🫘🥛</div>
+    </div>
+    <div class="tutorial-card vermelho">
+      <div class="icon">⚠️</div>
+      <h3>Ultraprocessados</h3>
+      <p>São fabricados com muitos ingredientes artificiais, conservantes e aditivos. Muito sal, açúcar ou gordura!</p>
+      <div class="exemplos">🍔🍟🥤🍫🍕</div>
+    </div>
+  </div>
+  <div class="tutorial-pontos">
+    <div class="ponto-badge pb-verde">🌿 In Natura = +30 pontos</div>
+    <div class="ponto-badge pb-amarelo">🔧 Minimamente Processado = +15 pontos</div>
+    <div class="ponto-badge pb-vermelho">⚠️ Ultraprocessado = -20 pontos</div>
+  </div>
+  <button class="btn btn-next" onclick="startGame()">Entendi! Vamos jogar! 🚀</button>
+</div>
+
+<!-- ===== JOGO ===== -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="fase-badge"><span id="fase-icon">☀️</span> <span id="fase-nome">Café da Manhã</span></div>
+    <div class="pontos-box">⭐ <span id="pontos-display">0</span> pts</div>
+    <div class="vidas-box" id="vidas-display">❤️❤️❤️</div>
+  </div>
+  <div class="steps-row" id="steps-row"></div>
+  <div class="instrucao" id="instrucao-texto">Monte seu café da manhã! Escolha <strong id="qtd-necessaria">3</strong> alimentos saudáveis.</div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+  <div class="prato-area">
+    <h3>SEU PRATO 🍽️</h3>
+    <div class="prato-slots" id="prato-slots"></div>
+  </div>
+  <div class="alimentos-grid" id="alimentos-grid"></div>
+  <div class="mascot-react" id="mascot-react">😊</div>
+</div>
+
+<!-- ===== FASE COMPLETA ===== -->
+<div id="screen-fase" class="screen">
+  <span class="fase-emoji" id="fase-emoji-result">🎉</span>
+  <div class="fase-title" id="fase-result-title">Fase Concluída!</div>
+  <div class="fase-score">+<span id="fase-pts">0</span> pontos nessa fase!</div>
+  <div class="fase-resumo" id="fase-resumo"></div>
+  <button class="btn btn-next" id="btn-proxima" onclick="nextFase()">Próxima Fase ➡️</button>
+</div>
+
+<!-- ===== FIM DE JOGO ===== -->
+<div id="screen-end" class="screen">
+  <div class="end-title" id="end-title">🏆 Parabéns!</div>
+  <div class="end-estrelas" id="end-estrelas">⭐⭐⭐</div>
+  <div class="end-score">Total: <span id="end-pontos">0</span> pontos!</div>
+  <div class="end-msg" id="end-msg">Você é um campeão da alimentação saudável!</div>
+  <div class="end-dica" id="end-dica"></div>
+  <button class="btn btn-next" onclick="startGame()">🔄 Jogar de Novo!</button>
+</div>
+
+<!-- ===== MODAL INFO ALIMENTO ===== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeModal()">✕</button>
+    <span class="modal-emoji" id="modal-emoji">🍎</span>
+    <div class="modal-title" id="modal-title">Maçã</div>
+    <div class="modal-tipo" id="modal-tipo">In Natura</div>
+    <div class="modal-desc" id="modal-desc">Descrição do alimento.</div>
+    <div class="modal-pontos" id="modal-pontos">+30 pontos</div>
+    <button class="btn btn-modal" onclick="confirmarEscolha()">✅ Escolher este alimento!</button>
+  </div>
+</div>
+
+<script>
+// ===== DADOS DOS ALIMENTOS =====
+const ALIMENTOS = {
+  // IN NATURA
+  maca:      { emoji:'🍎', nome:'Maçã',         tipo:'natura',    pts:30, desc:'Fruta fresquinha cheia de fibras e vitaminas! Ótima para qualquer hora do dia.', fases:[0,2] },
+  banana:    { emoji:'🍌', nome:'Banana',        tipo:'natura',    pts:30, desc:'Rica em potássio e energia natural. Perfeita para dar disposição!', fases:[0,2] },
+  ovo:       { emoji:'🥚', nome:'Ovo',           tipo:'natura',    pts:30, desc:'Fonte incrível de proteínas! O ovo é um dos alimentos mais completos da natureza.', fases:[0,3] },
+  laranja:   { emoji:'🍊', nome:'Laranja',       tipo:'natura',    pts:30, desc:'Cheia de vitamina C! Fortalece o sistema imunológico.', fases:[0,2] },
+  alface:    { emoji:'🥬', nome:'Alface',        tipo:'natura',    pts:30, desc:'Verdura levinha e nutritiva. Essencial num bom almoço!', fases:[1,3] },
+  tomate:    { emoji:'🍅', nome:'Tomate',        tipo:'natura',    pts:30, desc:'Rico em licopeno, um antioxidante poderoso. Saboroso e saudável!', fases:[1,3] },
+  cenoura:   { emoji:'🥕', nome:'Cenoura',       tipo:'natura',    pts:30, desc:'Fonte de betacaroteno, ótima para a visão e a pele!', fases:[1,2,3] },
+  brocolis:  { emoji:'🥦', nome:'Brócolis',      tipo:'natura',    pts:30, desc:'Superverdura cheia de vitaminas, cálcio e fibras!', fases:[1,3] },
+  uva:       { emoji:'🍇', nome:'Uva',           tipo:'natura',    pts:30, desc:'Pequena mas poderosa! Rica em antioxidantes.', fases:[2,3] },
+  melancia:  { emoji:'🍉', nome:'Melancia',      tipo:'natura',    pts:30, desc:'Super refrescante e hidratante. Perfeita para o calor!', fases:[2] },
+  milho:     { emoji:'🌽', nome:'Milho',         tipo:'natura',    pts:30, desc:'Cereal nutritivo rico em carboidratos e fibras. Energia pura!', fases:[1] },
+  manga:     { emoji:'🥭', nome:'Manga',         tipo:'natura',    pts:30, desc:'Fruta tropical deliciosa! Rica em vitamina A e C.', fases:[0,2] },
+
+  // MINIMAMENTE PROCESSADOS
+  pao_integral:{ emoji:'🍞', nome:'Pão Integral',   tipo:'minimo',    pts:15, desc:'Feito com grãos inteiros, tem mais fibras que o pão branco. Uma boa opção para o café!', fases:[0,2] },
+  queijo:    { emoji:'🧀', nome:'Queijo',        tipo:'minimo',    pts:15, desc:'Laticínio com cálcio e proteínas. Consuma com moderação!', fases:[0,2,3] },
+  iogurte:   { emoji:'🥛', nome:'Iogurte Natural',tipo:'minimo',   pts:15, desc:'Probiótico natural que ajuda a digestão. Sem açúcar é o melhor!', fases:[0,2] },
+  feijao:    { emoji:'🫘', nome:'Feijão',        tipo:'minimo',    pts:15, desc:'Rico em proteínas e fibras. Base da dieta brasileira!', fases:[1,3] },
+  arroz:     { emoji:'🍚', nome:'Arroz Integral',tipo:'minimo',    pts:15, desc:'Fonte de carboidratos com mais fibras. Dá energia por mais tempo!', fases:[1,3] },
+  frango:    { emoji:'🍗', nome:'Frango Grelhado',tipo:'minimo',   pts:15, desc:'Proteína magra e nutritiva. Grelhado é sempre a melhor opção!', fases:[1,3] },
+  peixe:     { emoji:'🐟', nome:'Peixe Cozido',  tipo:'minimo',    pts:15, desc:'Rico em ômega-3, ótimo para o cérebro e o coração!', fases:[1,3] },
+  aveia:     { emoji:'🌾', nome:'Aveia',         tipo:'minimo',    pts:15, desc:'Cereal rico em fibras que dá muita saciedade. Ótimo no café da manhã!', fases:[0] },
+  castanha:  { emoji:'🥜', nome:'Castanhas',     tipo:'minimo',    pts:15, desc:'Gorduras boas que fazem muito bem ao coração e ao cérebro!', fases:[2] },
+  azeite:    { emoji:'🫒', nome:'Azeite',        tipo:'minimo',    pts:15, desc:'Gordura saudável rica em ômega-9. Um fio no prato já basta!', fases:[1,3] },
+
+  // ULTRAPROCESSADOS
+  refrigerante:{ emoji:'🥤', nome:'Refrigerante',  tipo:'ultra',    pts:-20, desc:'Cheio de açúcar e corantes artificiais. Faz mal aos dentes e ao corpo!', fases:[0,1,2,3] },
+  biscoito:  { emoji:'🍪', nome:'Biscoito Recheado',tipo:'ultra',  pts:-20, desc:'Muito açúcar, gordura trans e aditivos artificiais. Difícil parar de comer, mas faz mal!', fases:[0,2] },
+  salgadinho:{ emoji:'🍿', nome:'Salgadinho',    tipo:'ultra',    pts:-20, desc:'Cheio de sódio, gordura e temperos artificiais. Prejudica a pressão arterial!', fases:[2,3] },
+  hamburguer:{ emoji:'🍔', nome:'Hamburguer',    tipo:'ultra',    pts:-20, desc:'Muito gorduroso e cheio de aditivos. Consumo frequente traz problemas de saúde!', fases:[1,3] },
+  pizza_frozen:{ emoji:'🍕', nome:'Pizza Congelada',tipo:'ultra', pts:-20, desc:'Muito sódio, conservantes e gordura saturada. Uma bomba calórica!', fases:[1,3] },
+  nuggets:   { emoji:'🍗', nome:'Nuggets',       tipo:'ultra',    pts:-20, desc:'Pouco frango de verdade e muito amido, gordura e conservante!', fases:[1,3] },
+  cereal_acucar:{ emoji:'🥣', nome:'Cereal Açucarado',tipo:'ultra',pts:-20,desc:'Parece saudável mas é cheio de açúcar e corantes! Prefira a aveia.', fases:[0] },
+  achocolatado:{ emoji:'🍫', nome:'Achocolatado Industrializado',tipo:'ultra',pts:-20,desc:'Muito açúcar e pouquíssimo cacau. Um copo já tem mais açúcar do que o permitido por dia!', fases:[0,2] },
+  hot_dog:   { emoji:'🌭', nome:'Hot Dog',       tipo:'ultra',    pts:-20, desc:'Salsicha industrializada cheia de conservantes e sódio. Fuja!', fases:[1,3] },
+  sorvete_ind:{ emoji:'🍦', nome:'Sorvete Industrial',tipo:'ultra',pts:-20,desc:'Cheio de gordura trans, corantes e aromatizantes artificiais!', fases:[2,3] },
+};
+
+// ===== FASES =====
+const FASES = [
+  { nome:'Café da Manhã', icon:'☀️', emoji:'☀️', qtd:3, dica:'De manhã, frutas, ovos e pão integral são ótimas pedidas!' },
+  { nome:'Almoço',        icon:'🍽️', emoji:'🍽️', qtd:4, dica:'No almoço, arroz, feijão, salada e proteína formam o prato perfeito!' },
+  { nome:'Lanche da Tarde',icon:'🍎',emoji:'🍎', qtd:2, dica:'Para o lanche, frutas e castanhas são muito melhores que salgadinhos!' },
+  { nome:'Jantar',        icon:'🌙', emoji:'🌙', qtd:3, dica:'O jantar deve ser leve. Verduras, legumes e proteínas magras são ideais!' },
+];
+
+// ===== ESTADO =====
+let state = criarEstadoInicial();
+let modalKey = null;
+let pendingTimers = [];
+
+function criarEstadoInicial() {
+  return {
+    fase: 0,
+    pontos: 0,
+    vidas: 3,
+    escolhas: [],
+    alimentos_fase: [],
+    fasePontos: 0,
+    bloqueado: false,
+    finalizado: false,
+  };
+}
+
+function agendar(fn, delay) {
+  const id = window.setTimeout(() => {
+    pendingTimers = pendingTimers.filter(timerId => timerId !== id);
+    fn();
+  }, delay);
+  pendingTimers.push(id);
+  return id;
+}
+
+function limparAgendamentos() {
+  pendingTimers.forEach(id => window.clearTimeout(id));
+  pendingTimers = [];
+}
+
+// ===== UTILITÁRIOS =====
+function showScreen(id) {
+  const nextScreen = document.getElementById(id);
+  if (!nextScreen) {
+    console.error(`Tela não encontrada: ${id}`);
+    return;
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  nextScreen.classList.add('active');
+}
+
+function resetGame() {
+  limparAgendamentos();
+  state = criarEstadoInicial();
+  modalKey = null;
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.querySelectorAll('.confete, .feedback-overlay').forEach(el => el.remove());
+}
+
+function startGame() {
+  resetGame();
+  showScreen('screen-game');
+  renderFase();
+}
+
+// ===== RENDER FASE =====
+function renderFase() {
+  const fase = FASES[state.fase];
+  state.bloqueado = false;
+  state.finalizado = false;
+  document.getElementById('fase-icon').textContent = fase.icon;
+  document.getElementById('fase-nome').textContent = fase.nome;
+  document.getElementById('qtd-necessaria').textContent = fase.qtd;
+  document.getElementById('instrucao-texto').innerHTML = `Monte seu <strong>${fase.nome}</strong>! Escolha <strong id="qtd-necessaria">${fase.qtd}</strong> alimentos para o prato.`;
+  document.getElementById('pontos-display').textContent = state.pontos;
+  updateVidas();
+
+  // Steps
+  const stepsRow = document.getElementById('steps-row');
+  stepsRow.innerHTML = '';
+  FASES.forEach((f,i) => {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (i < state.fase ? ' done' : i === state.fase ? ' current' : '');
+    dot.textContent = f.icon;
+    stepsRow.appendChild(dot);
+  });
+
+  // Prato
+  state.escolhas = [];
+  state.fasePontos = 0;
+  renderPrato();
+
+  // Alimentos da fase (dificuldade cresce)
+  const todos = Object.entries(ALIMENTOS);
+  let disponiveis = todos.filter(([,a]) => a.fases.includes(state.fase));
+
+  // Adicionar mais ultraprocessados conforme avança
+  const extraUltra = state.fase;
+  const ultras = todos.filter(([,a]) => a.tipo === 'ultra' && !a.fases.includes(state.fase));
+  for (let i = 0; i < extraUltra && i < ultras.length; i++) disponiveis.push(ultras[i]);
+
+  // Embaralhar
+  disponiveis = disponiveis.sort(() => Math.random() - 0.5);
+  // Limitar a 12 cards
+  state.alimentos_fase = disponiveis.slice(0, Math.min(12, disponiveis.length));
+
+  renderAlimentos();
+  updateProgress();
+}
+
+function renderPrato() {
+  const slots = document.getElementById('prato-slots');
+  slots.innerHTML = '';
+  const qtd = FASES[state.fase].qtd;
+  for (let i = 0; i < qtd; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'prato-slot' + (i < state.escolhas.length ? ' filled' : '');
+    slot.textContent = state.escolhas[i] ? state.escolhas[i].emoji : '';
+    slots.appendChild(slot);
+  }
+}
+
+function renderAlimentos() {
+  const grid = document.getElementById('alimentos-grid');
+  grid.innerHTML = '';
+  state.alimentos_fase.forEach(([key, alimento]) => {
+    const card = document.createElement('div');
+    card.className = 'alimento-card' + (state.escolhas.find(e=>e.key===key) ? ' usado' : '');
+    card.dataset.key = key;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `Ver informações sobre ${alimento.nome}`);
+
+    const cores = { natura:'#4CAF50', minimo:'#FF9800', ultra:'#F44336' };
+    const labels = { natura:'In Natura', minimo:'Min. Processado', ultra:'Ultraprocessado' };
+    card.style.borderColor = cores[alimento.tipo];
+
+    card.innerHTML = `
+      <div class="tipo-tag" style="background:${cores[alimento.tipo]}">${labels[alimento.tipo]}</div>
+      <span class="emoji">${alimento.emoji}</span>
+      <span class="nome">${alimento.nome}</span>
+    `;
+    card.onclick = () => abrirModal(key);
+    card.onkeydown = (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        abrirModal(key);
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function updateProgress() {
+  const qtd = FASES[state.fase].qtd;
+  const pct = (state.escolhas.length / qtd) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function updateVidas() {
+  const v = state.vidas;
+  document.getElementById('vidas-display').textContent = '❤️'.repeat(Math.max(0,v)) + '🖤'.repeat(Math.max(0, 3-v));
+}
+
+// ===== MODAL =====
+function abrirModal(key) {
+  if (state.bloqueado || state.finalizado) return;
+  if (state.escolhas.find(e=>e.key===key)) return;
+  const a = ALIMENTOS[key];
+  if (!a) return;
+  modalKey = key;
+  const cores = { natura:'#4CAF50', minimo:'#FF9800', ultra:'#F44336' };
+  const labels = { natura:'🌿 In Natura', minimo:'🔧 Minimamente Processado', ultra:'⚠️ Ultraprocessado' };
+  document.getElementById('modal-emoji').textContent = a.emoji;
+  document.getElementById('modal-title').textContent = a.nome;
+  const tipoEl = document.getElementById('modal-tipo');
+  tipoEl.textContent = labels[a.tipo];
+  tipoEl.style.background = cores[a.tipo];
+  document.getElementById('modal-desc').textContent = a.desc;
+  const pts = a.pts;
+  const ptsEl = document.getElementById('modal-pontos');
+  ptsEl.textContent = pts > 0 ? `+${pts} pontos 🎉` : `${pts} pontos 😬`;
+  ptsEl.style.color = pts > 0 ? '#2E7D32' : '#C62828';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalKey = null;
+}
+
+function confirmarEscolha() {
+  if (!modalKey) return;
+  const key = modalKey;
+  closeModal();
+  escolherAlimento(key);
+}
+
+// ===== LÓGICA DE ESCOLHA =====
+function escolherAlimento(key) {
+  if (state.bloqueado || state.finalizado) return;
+
+  const a = ALIMENTOS[key];
+  const fase = FASES[state.fase];
+  if (!a || !fase) return;
+  if (state.escolhas.find(e => e.key === key)) return;
+  if (state.escolhas.length >= fase.qtd) return;
+
+  state.escolhas.push({ key, emoji: a.emoji, nome: a.nome, tipo: a.tipo, pts: a.pts });
+  state.pontos = Math.max(0, state.pontos + a.pts);
+  state.fasePontos += a.pts;
+
+  document.getElementById('pontos-display').textContent = state.pontos;
+
+  // Feedback
+  let fbEmoji = '';
+  if (a.tipo === 'natura') fbEmoji = '🌟';
+  else if (a.tipo === 'minimo') fbEmoji = '👍';
+  else {
+    fbEmoji = '😬';
+    if (state.vidas > 0) state.vidas--;
+    updateVidas();
+  }
+
+  // Mascote
+  const mascot = document.getElementById('mascot-react');
+  if (a.tipo === 'ultra') mascot.textContent = '😟';
+  else if (a.tipo === 'natura') mascot.textContent = '🥳';
+  else mascot.textContent = '😊';
+  agendar(() => mascot.textContent = '😊', 1500);
+
+  showFeedback(fbEmoji);
+  renderPrato();
+  renderAlimentos();
+  updateProgress();
+
+  // Evita bug de dupla transição: se a última escolha tira a última vida,
+  // o jogo termina em vez de mostrar simultaneamente fim de fase e fim de jogo.
+  if (state.vidas <= 0) {
+    state.finalizado = true;
+    state.bloqueado = true;
+    agendar(() => mostrarFim(false), 800);
+    return;
+  }
+
+  // Checar fim de fase
+  if (state.escolhas.length >= fase.qtd) {
+    state.bloqueado = true;
+    agendar(() => mostrarFaseConcluida(), 600);
+  }
+}
+
+function showFeedback(emoji) {
+  const el = document.createElement('div');
+  el.className = 'feedback-overlay';
+  el.textContent = emoji;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ===== FASE CONCLUÍDA =====
+function mostrarFaseConcluida() {
+  if (state.finalizado) return;
+  const fase = FASES[state.fase];
+  if (!fase) return;
+  document.getElementById('fase-emoji-result').textContent = fase.emoji;
+  document.getElementById('fase-result-title').textContent = `${fase.nome} completo!`;
+  document.getElementById('fase-pts').textContent = Math.max(0, state.fasePontos);
+
+  // Resumo
+  const resumo = document.getElementById('fase-resumo');
+  resumo.innerHTML = '<h4>🍽️ Você escolheu:</h4>';
+  const cores = { natura:'#4CAF50', minimo:'#FF9800', ultra:'#F44336' };
+  state.escolhas.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'escolha-item';
+    const ptsStr = e.pts > 0 ? `+${e.pts}` : `${e.pts}`;
+    div.innerHTML = `<span style="font-size:1.5rem">${e.emoji}</span> <span>${e.nome}</span> <span style="color:${cores[e.tipo]};margin-left:auto;font-weight:900">${ptsStr} pts</span>`;
+    resumo.appendChild(div);
+  });
+
+  const btnProx = document.getElementById('btn-proxima');
+  if (state.fase >= FASES.length - 1) {
+    btnProx.textContent = '🏆 Ver Resultado Final!';
+  } else {
+    btnProx.textContent = 'Próxima Fase ➡️';
+  }
+
+  disparaConfete();
+  showScreen('screen-fase');
+}
+
+function nextFase() {
+  if (state.finalizado) return;
+  state.fase++;
+  if (state.fase >= FASES.length) {
+    mostrarFim(true);
+  } else {
+    state.bloqueado = false;
+    showScreen('screen-game');
+    renderFase();
+  }
+}
+
+// ===== FIM DE JOGO =====
+function mostrarFim(completo) {
+  state.finalizado = true;
+  state.bloqueado = true;
+  const pts = state.pontos;
+  let titulo, estrelas, msg, dica;
+
+  if (!completo) {
+    titulo = '💔 Fim de Jogo!';
+    estrelas = '😢';
+    msg = 'Você escolheu muitos ultraprocessados e perdeu todas as vidas! Tente de novo!';
+    dica = `<strong>💡 Dica:</strong> Evite refrigerantes, salgadinhos e alimentos industrializados. Prefira frutas, verduras e alimentos naturais. Seu corpo agradece!`;
+  } else if (pts >= 300) {
+    titulo = '🏆 Incrível!';
+    estrelas = '⭐⭐⭐';
+    msg = 'Você é um verdadeiro campeão da alimentação saudável! Suas escolhas foram fantásticas!';
+    dica = `<strong>🌟 Você sabia?</strong> Uma alimentação rica em alimentos in natura e minimamente processados reduz o risco de doenças como diabetes, obesidade e problemas cardíacos. Continue assim!`;
+  } else if (pts >= 150) {
+    titulo = '😊 Muito Bem!';
+    estrelas = '⭐⭐';
+    msg = 'Boa alimentação! Você fez escolhas bem saudáveis. Tente evitar ainda mais os ultraprocessados!';
+    dica = `<strong>💡 Dica:</strong> Sempre que puder, escolha frutas no lugar de biscoitos, água no lugar de refrigerante e alimentos frescos no lugar de industrializados!`;
+  } else {
+    titulo = '🙂 Pode Melhorar!';
+    estrelas = '⭐';
+    msg = 'Você completou o jogo, mas escolheu bastante ultraprocessado. Que tal tentar de novo com mais saúde?';
+    dica = `<strong>💡 Lembre-se:</strong> Alimentos in natura são os melhores para o seu corpo! Frutas, verduras, legumes e ovos têm tudo que você precisa para crescer forte e saudável.`;
+  }
+
+  document.getElementById('end-title').textContent = titulo;
+  document.getElementById('end-estrelas').textContent = estrelas;
+  document.getElementById('end-pontos').textContent = pts;
+  document.getElementById('end-msg').textContent = msg;
+  document.getElementById('end-dica').innerHTML = dica;
+
+  if (completo) disparaConfete();
+  showScreen('screen-end');
+}
+
+// ===== CONFETE =====
+function disparaConfete() {
+  const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#FFA07A','#98D8C8','#FFD700','#FF69B4','#7B68EE'];
+  const container = document.createElement('div');
+  container.className = 'confete';
+  document.body.appendChild(container);
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confete-piece';
+    piece.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*0.5}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.remove(), 3500);
+}
+
+// ===== EVENTOS GLOBAIS =====
+document.getElementById('modal-overlay').addEventListener('click', (event) => {
+  if (event.target.id === 'modal-overlay') closeModal();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeModal();
+});
+
+</script>
+</body>
+</html>
